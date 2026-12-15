@@ -1,34 +1,14 @@
-import { useState } from "react";
+import { useSelector } from "react-redux";
 import BrandLogo from "../components/BrandLogo";
-import { useAuth } from "../context/AuthContext";
 
 export default function Workspace() {
-  const { user, logout, loading } = useAuth();
-  const [error, setError] = useState("");
-
-  async function handleLogout() {
-    setError("");
-    try {
-      await logout();
-    } catch (logoutError) {
-      setError(logoutError.message || "Unable to log out. Please try again.");
-    }
-  }
-
+  const user = useSelector((state) => state.user.user);
   const displayName = user?.name || user?.email?.split("@")[0] || "there";
 
   return (
     <main className="workspace-page">
       <header className="workspace-header">
         <BrandLogo />
-        <button
-          className="logout-button"
-          type="button"
-          onClick={handleLogout}
-          disabled={loading}
-        >
-          Sign out
-        </button>
       </header>
 
       <section className="workspace-content">
@@ -61,7 +41,6 @@ export default function Workspace() {
           <span className="signed-in-indicator" aria-label="Signed in" />
         </div>
 
-        {error && <p className="workspace-error" role="alert">{error}</p>}
       </section>
       <footer className="workspace-footer">
         A little more focus. A lot less busywork.

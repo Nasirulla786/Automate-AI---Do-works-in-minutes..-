@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import axios from "axios";
+import { signInWithPopup } from "firebase/auth";
 import BrandLogo from "../components/BrandLogo";
-import { useAuth } from "../context/AuthContext";
+import { auth, googleProvider } from "../firebase";
+import { setUserData } from "../redux/slices/userSlice";
 
-export default function Login() {
-  const { user, loading, error: authError, login } = useAuth();
+export default function Login({ loading, currentUserError }) {
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.user.user);
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const location = useLocation();
@@ -22,14 +27,28 @@ export default function Login() {
 
   if (user) return <Navigate to="/" replace />;
 
-  async function handleGoogleSignIn() {
+  async function handleLogin() {
     setMessage("");
     setIsSubmitting(true);
     try {
-      await login();
+      const credential = await signInWithPopup(auth, googleProvider);
+      const firebaseToken = await credential.user.getIdToken();
+      const apiBaseUrl =
+        import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+      const { data } = await axios.post(
+        `${apiBaseUrl}/api/auth/login`,
+        { Firebase_token: firebaseToken },
+        { withCredentials: true },
+      );
+
+      dispatch(setUserData(data.user));
       navigate(returnTo, { replace: true });
     } catch (signInError) {
-      setMessage(signInError.message || "We couldn't sign you in. Please try again.");
+      setMessage(
+        signInError.response?.data?.message ||
+          signInError.message ||
+          "We couldn't sign you in. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -75,17 +94,17 @@ export default function Login() {
               Your focused workspace is just one step away.
             </p>
 
-            {(message || authError) && (
+            {(message || currentUserError) && (
               <div className="login-error" role="alert">
-                {message || authError}
+                {message || currentUserError}
               </div>
             )}
 
             <button
               className="google-button"
               type="button"
-              onClick={handleGoogleSignIn}
-              disabled={isSubmitting}
+              onClick={handleLogin}
+              disabled={isSubmitting || loading}
             >
               {isSubmitting ? (
                 <span className="button-spinner" aria-hidden="true" />
