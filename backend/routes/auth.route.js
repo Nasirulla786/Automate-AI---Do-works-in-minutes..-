@@ -5,7 +5,7 @@ const authRouter = express.Router()
 
 
 authRouter.post("/login",login)
-authRouter.get("/logout",logout)
+authRouter.post("/logout",logout)
 authRouter.get("/current-user", isAuthenticated ,CurrentUser)
 
 export default authRouter
