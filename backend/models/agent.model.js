@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const agentSchema = new mongoose.schema(
+const agentSchema = new mongoose.Schema(
   {
     userId: {
       type: mongoose.Schema.Types.ObjectId,

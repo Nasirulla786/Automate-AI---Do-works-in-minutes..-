@@ -5,7 +5,7 @@ import AgentModel from "../models/agent.model.js";
 export const createAgent = async (req, res) => {
   try {
     const { name, knowledgeBase, instructions, tools } = req.body;
-    const userId = req.userId;
+    const userId = req.user._id;
 
     // Validation
     if (!name || !instructions) {
@@ -19,9 +19,10 @@ export const createAgent = async (req, res) => {
       name,
       userId,
       knowledgeBase,
-      instructions,
+      instruction:instructions,
       tools,
     });
+
 
     return res.status(201).json({
       success: true,
@@ -43,12 +44,14 @@ export const createAgent = async (req, res) => {
 // GET ALL AGENTS (Logged-in user's agents)
 export const getAllAgents = async (req, res) => {
   try {
-    const userId = req.userId;
+    const userId = req.user._id;
 
     const agents = await AgentModel.find({ userId }).sort({
       createdAt: -1,
     });
 
+
+    // console.log("this is agents",agents);
     return res.status(200).json({
       success: true,
       message: "Agents fetched successfully",
@@ -113,12 +116,14 @@ export const getAgentByID = async (req, res) => {
 export const deleteAgent = async (req, res) => {
   try {
     const agentID = req.params.id;
-    const userId = req.userId;
+    const userId = req.user._id;
 
     const agent = await AgentModel.findOneAndDelete({
       _id: agentID,
       userId,
     });
+
+
 
     if (!agent) {
       return res.status(404).json({
