@@ -3,11 +3,15 @@ import useCurrentUser from "./hooks/useCurrentUser";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
 import Workspace from "./pages/Workspace";
+import Agent from "./pages/Agent";
+import CreateAgent from "./pages/CreateAgent";
+import Integration from "./pages/integration";
+
 
 export default function App() {
   const { loading, error } = useCurrentUser();
 
-  return(
+  return (
     <Routes>
       <Route
         path="/login"
@@ -22,6 +26,10 @@ export default function App() {
         }
       />
       <Route path="*" element={<Navigate to="/" replace />} />
+
+      <Route path="/my-agents" element={<Agent/>} />
+      <Route path="/create-agent" element={<CreateAgent/>} />
+      <Route path="/integration" element={<Integration/>} />
     </Routes>
   );
 }

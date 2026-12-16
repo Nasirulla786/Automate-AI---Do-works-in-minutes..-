@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import axios from "axios";
 import { clearUserData, setUserData } from "../redux/slices/userSlice";
 
 export default function useCurrentUser() {
@@ -15,19 +14,26 @@ export default function useCurrentUser() {
       try {
         const apiBaseUrl =
           import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
-        const { data } = await axios.get(
+        const response = await fetch(
           `${apiBaseUrl}/api/auth/current-user`,
-          { withCredentials: true },
+          { credentials: "include" },
         );
-        if (active) dispatch(setUserData(data.user));
+        const result = await response.json();
+
+        if (response.status === 401) {
+          if (active) dispatch(clearUserData());
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(result.message || "Unable to get the current user.");
+        }
+
+        if (active) dispatch(setUserData(result.user));
       } catch (requestError) {
         if (active) {
           dispatch(clearUserData());
-          if (requestError.response?.status !== 401) {
-            setError(
-              requestError.response?.data?.message || requestError.message,
-            );
-          }
+          setError(requestError.message);
         }
       } finally {
         if (active) setLoading(false);
