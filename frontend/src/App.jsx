@@ -29,7 +29,7 @@ export default function App() {
 
       <Route path="/my-agents" element={<Agent/>} />
       <Route path="/create-agent" element={<CreateAgent/>} />
-      <Route path="/integration" element={<Integration/>} />
+      <Route path="/integration" element={<Integration />} />
     </Routes>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import BackButton from "../components/BackButton";
 import { addAgent } from "../redux/slices/agentSlice";
 
 const API_BASE_URL =
@@ -68,13 +69,12 @@ export default function CreateAgent() {
   return (
     <main className="agents-page">
       <header className="agents-header">
+        <BackButton fallback="/my-agents" />
         <Link className="agents-brand" to="/">
           <span className="agents-brand-mark" aria-hidden="true">A</span>
           <span>Automate <strong>AI</strong></span>
         </Link>
-        <Link className="agents-back-link" to="/my-agents">
-          <span aria-hidden="true">←</span> All agents
-        </Link>
+        <Link className="agents-back-link" to="/my-agents">All agents</Link>
       </header>
 
       <section className="agent-form-wrap">

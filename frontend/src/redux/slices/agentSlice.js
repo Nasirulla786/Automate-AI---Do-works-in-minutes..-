@@ -4,6 +4,7 @@ const agentSlice = createSlice({
   name: "agents",
   initialState: {
     agents: [],
+    selectedAgentId: null,
   },
   reducers: {
     setAgents(state, action) {
@@ -16,9 +17,20 @@ const agentSlice = createSlice({
       state.agents = state.agents.filter(
         (agent) => agent._id !== action.payload,
       );
+      if (state.selectedAgentId === action.payload) {
+        state.selectedAgentId = null;
+      }
+    },
+    setSelectedAgentId(state, action) {
+      state.selectedAgentId = action.payload;
     },
   },
 });
 
-export const { setAgents, addAgent, removeAgent } = agentSlice.actions;
+export const {
+  setAgents,
+  addAgent,
+  removeAgent,
+  setSelectedAgentId,
+} = agentSlice.actions;
 export default agentSlice.reducer;

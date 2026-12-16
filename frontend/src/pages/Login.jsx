@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { signInWithPopup } from "firebase/auth";
 import BrandLogo from "../components/BrandLogo";
+import BackButton from "../components/BackButton";
 import { auth, googleProvider } from "../firebase";
 import { setUserData } from "../redux/slices/userSlice";
 
@@ -81,6 +82,7 @@ export default function Login({ loading, currentUserError }) {
         </aside>
 
         <section className="login-panel">
+          <div className="login-back-button"><BackButton fallback="/" /></div>
           <div className="mobile-brand"><BrandLogo /></div>
           <div className="login-content">
             <div className="welcome-icon" aria-hidden="true">

@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
-import { removeAgent, setAgents } from "../redux/slices/agentSlice";
+import BackButton from "../components/BackButton";
+import {
+  removeAgent,
+  setAgents,
+  setSelectedAgentId,
+} from "../redux/slices/agentSlice";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
@@ -30,6 +35,7 @@ function AgentIcon() {
 
 export default function Agent() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const agents = useSelector((state) => state.agents.agents);
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -84,7 +90,7 @@ export default function Agent() {
     setError("");
     setDeletingId(agentId);
     try {
-      const res = await axios.delete(
+      await axios.delete(
         `${API_BASE_URL}/api/agent/delete-agent/${agentId}`,
         { withCredentials: true },
       );
@@ -125,9 +131,15 @@ export default function Agent() {
     }
   }
 
+  function handleUseAgent(agentId) {
+    dispatch(setSelectedAgentId(agentId));
+    navigate("/");
+  }
+
   return (
     <main className="agents-page">
       <header className="agents-header">
+        <BackButton fallback="/" />
         <Link className="agents-brand" to="/">
           <span className="agents-brand-mark" aria-hidden="true">
             A
@@ -217,6 +229,13 @@ export default function Agent() {
                   )}
                 </div>
                 <div className="agent-card-actions">
+                  <button
+                    className="agent-use-button"
+                    type="button"
+                    onClick={() => handleUseAgent(agent._id)}
+                  >
+                    Use agent
+                  </button>
                   <button
                     className="agent-detail-button"
                     type="button"
