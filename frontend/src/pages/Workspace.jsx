@@ -4,10 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import BackButton from "../components/BackButton";
 import { clearUserData } from "../redux/slices/userSlice";
-import {
-  setAgents,
-  setSelectedAgentId,
-} from "../redux/slices/agentSlice";
+import { setAgents, setSelectedAgentId } from "../redux/slices/agentSlice";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
@@ -54,9 +51,13 @@ function HeaderMenu() {
         onClick={() => setIsOpen((open) => !open)}
         onFocus={() => setIsOpen(true)}
       >
-        <span className="workspace-menu-dots" aria-hidden="true">•••</span>
+        <span className="workspace-menu-dots" aria-hidden="true">
+          •••
+        </span>
         <span className="workspace-menu-label">Menu</span>
-        <span className="workspace-menu-chevron" aria-hidden="true">⌄</span>
+        <span className="workspace-menu-chevron" aria-hidden="true">
+          ⌄
+        </span>
       </button>
       <nav className="workspace-menu-panel" aria-label="Workspace navigation">
         <Link to="/create-agent" onClick={() => setIsOpen(false)}>
@@ -108,12 +109,24 @@ function AgentPicker({ agents, isLoading, selectedAgentId, onSelect }) {
         disabled={isLoading}
         onClick={() => setIsOpen((open) => !open)}
       >
-        <span className="workspace-agent-select-icon"><AssistantIcon /></span>
-        <span className="workspace-agent-picker-copy">
-          <strong>{isLoading ? "Loading agents..." : selectedAgent?.name || "Choose an agent"}</strong>
-          <small>{selectedAgent ? "Use this agent for your next message" : "Personalize this conversation"}</small>
+        <span className="workspace-agent-select-icon">
+          <AssistantIcon />
         </span>
-        <span className="workspace-select-chevron" aria-hidden="true">⌄</span>
+        <span className="workspace-agent-picker-copy">
+          <strong>
+            {isLoading
+              ? "Loading agents..."
+              : selectedAgent?.name || "Choose an agent"}
+          </strong>
+          <small>
+            {selectedAgent
+              ? "Use this agent for your next message"
+              : "Personalize this conversation"}
+          </small>
+        </span>
+        <span className="workspace-select-chevron" aria-hidden="true">
+          ⌄
+        </span>
       </button>
 
       {isOpen && (
@@ -138,7 +151,9 @@ function AgentPicker({ agents, isLoading, selectedAgentId, onSelect }) {
               <strong>General assistant</strong>
               <small>Use the default AI assistant</small>
             </span>
-            {!selectedAgentId && <span className="workspace-agent-check">✓</span>}
+            {!selectedAgentId && (
+              <span className="workspace-agent-check">✓</span>
+            )}
           </button>
           {agents.map((agent) => (
             <button
@@ -152,18 +167,28 @@ function AgentPicker({ agents, isLoading, selectedAgentId, onSelect }) {
                 setIsOpen(false);
               }}
             >
-              <span className="workspace-agent-option-icon"><AssistantIcon /></span>
+              <span className="workspace-agent-option-icon">
+                <AssistantIcon />
+              </span>
               <span className="workspace-agent-option-copy">
                 <strong>{agent.name}</strong>
-                <small>{agent.description || agent.instruction || "Your custom agent"}</small>
+                <small>
+                  {agent.description ||
+                    agent.instruction ||
+                    "Your custom agent"}
+                </small>
               </span>
-              {selectedAgentId === agent._id && <span className="workspace-agent-check">✓</span>}
+              {selectedAgentId === agent._id && (
+                <span className="workspace-agent-check">✓</span>
+              )}
             </button>
           ))}
           {!isLoading && agents.length === 0 && (
             <div className="workspace-agent-empty">
               <span>No custom agents yet</span>
-              <Link to="/create-agent" onClick={() => setIsOpen(false)}>Create an agent →</Link>
+              <Link to="/create-agent" onClick={() => setIsOpen(false)}>
+                Create an agent →
+              </Link>
             </div>
           )}
         </div>
@@ -177,9 +202,7 @@ export default function Workspace() {
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.user);
   const agents = useSelector((state) => state.agents.agents);
-  const selectedAgentId = useSelector(
-    (state) => state.agents.selectedAgentId,
-  );
+  const selectedAgentId = useSelector((state) => state.agents.selectedAgentId);
   const selectedAgent = agents.find((agent) => agent._id === selectedAgentId);
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
@@ -248,13 +271,16 @@ export default function Workspace() {
       const requestMessage = selectedAgent?.instruction
         ? `Follow these instructions for the selected agent, ${selectedAgent.name}:\n${selectedAgent.instruction}\n\nUser message:\n${message}`
         : message;
-      const { data } = await axios.post(
-        `${API_BASE_URL}/api/chat`,
-        { message: requestMessage },
-        { withCredentials: true },
-      );
 
-      setMessages((currentMessages) => [
+      if (!selectedAgent) {
+        const { data } = await axios.post(
+          `${API_BASE_URL}/api/chat`,
+          { message: requestMessage },
+          { withCredentials: true },
+        );
+
+        console.log("thi sis data",data);
+         setMessages((currentMessages) => [
         ...currentMessages,
         {
           id: ++messageIdRef.current,
@@ -262,6 +288,23 @@ export default function Workspace() {
           content: getResponseText(data.response),
         },
       ]);
+      }
+
+      else{
+          const { data } = await axios.post(
+        `${API_BASE_URL}/api/agent/agent-route`,
+          { message: requestMessage ,  agent:selectedAgent },
+          { withCredentials: true },
+        );
+
+             console.log("thi sis data",data);
+
+        setMessages((prev)=>[...prev,{ id: ++messageIdRef.current,    role: "assistant",
+          content: getResponseText(data. aiResponse)}])
+
+      }
+
+
     } catch (requestError) {
       setMessages((currentMessages) =>
         currentMessages.filter((entry) => entry.id !== userMessage.id),
@@ -320,14 +363,25 @@ export default function Workspace() {
       <header className="workspace-topbar">
         <div className="workspace-brand-group">
           <BackButton fallback="/my-agents" />
-          <Link className="workspace-brand" to="/" aria-label="Automate AI home">
-            <span className="workspace-brand-mark"><AssistantIcon /></span>
-            <span>Automate <strong>AI</strong></span>
+          <Link
+            className="workspace-brand"
+            to="/"
+            aria-label="Automate AI home"
+          >
+            <span className="workspace-brand-mark">
+              <AssistantIcon />
+            </span>
+            <span>
+              Automate <strong>AI</strong>
+            </span>
           </Link>
         </div>
 
         <div className="workspace-topbar-actions">
-          <div className="workspace-credit" title="Credit balance is not available yet">
+          <div
+            className="workspace-credit"
+            title="Credit balance is not available yet"
+          >
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="m10 2 2.1 5.9L18 10l-5.9 2.1L10 18l-2.1-5.9L2 10l5.9-2.1L10 2Z" />
             </svg>
@@ -354,7 +408,9 @@ export default function Workspace() {
               ) : (
                 <span className="workspace-profile-initials">{initials}</span>
               )}
-              <span className="workspace-profile-chevron" aria-hidden="true">⌄</span>
+              <span className="workspace-profile-chevron" aria-hidden="true">
+                ⌄
+              </span>
             </button>
             <div className="workspace-profile-panel">
               <div className="workspace-profile-details">
@@ -377,10 +433,14 @@ export default function Workspace() {
       <section className="workspace-chat" aria-label="AI chat">
         {messages.length === 0 ? (
           <div className="workspace-welcome">
-            <div className="workspace-welcome-icon"><AssistantIcon /></div>
+            <div className="workspace-welcome-icon">
+              <AssistantIcon />
+            </div>
             <span className="workspace-kicker">YOUR AI WORKSPACE</span>
             <h1>How can I help you today?</h1>
-            <p>Ask a question, explore an idea, or get help with your next task.</p>
+            <p>
+              Ask a question, explore an idea, or get help with your next task.
+            </p>
             {selectedAgent && (
               <div className="workspace-selected-agent">
                 <span className="workspace-agent-pulse" />
@@ -389,14 +449,20 @@ export default function Workspace() {
             )}
           </div>
         ) : (
-          <div className="workspace-messages" ref={messageListRef} aria-live="polite">
+          <div
+            className="workspace-messages"
+            ref={messageListRef}
+            aria-live="polite"
+          >
             {messages.map((message) => (
               <article
                 className={`workspace-message workspace-message-${message.role}`}
                 key={message.id}
               >
                 {message.role === "assistant" && (
-                  <span className="workspace-message-avatar"><AssistantIcon /></span>
+                  <span className="workspace-message-avatar">
+                    <AssistantIcon />
+                  </span>
                 )}
                 <div className="workspace-message-content">
                   <span className="workspace-message-author">
@@ -408,8 +474,14 @@ export default function Workspace() {
             ))}
             {isSending && (
               <div className="workspace-thinking" role="status">
-                <span className="workspace-message-avatar"><AssistantIcon /></span>
-                <span className="workspace-thinking-dots"><i /><i /><i /></span>
+                <span className="workspace-message-avatar">
+                  <AssistantIcon />
+                </span>
+                <span className="workspace-thinking-dots">
+                  <i />
+                  <i />
+                  <i />
+                </span>
                 <span>Thinking...</span>
               </div>
             )}
@@ -452,7 +524,11 @@ export default function Workspace() {
                   type="button"
                   title="Image attachments aren't supported by the chat API yet"
                   aria-label="Image attachments aren't supported by the chat API yet"
-                  onClick={() => setNotice("Image attachments aren't supported by the chat API yet.")}
+                  onClick={() =>
+                    setNotice(
+                      "Image attachments aren't supported by the chat API yet.",
+                    )
+                  }
                 >
                   <svg viewBox="0 0 20 20" aria-hidden="true">
                     <rect x="2.5" y="3" width="15" height="14" rx="3" />

@@ -2,18 +2,22 @@ import { ChatGroq } from "@langchain/groq";
 import { MessagesAnnotation, StateGraph } from "@langchain/langgraph";
 import { MongoClient } from "mongodb";
 import { MongoDBSaver } from "@langchain/langgraph-checkpoint-mongodb";
-import dotenv from "dotenv"
-dotenv.config()
+import dotenv from "dotenv";
+dotenv.config();
 
 const llm = new ChatGroq({
   model: "openai/gpt-oss-120b",
   temperature: 0,
-  maxTokens: undefined,
+  maxTokens: 256,
   maxRetries: 2,
 });
 
 const chatNode = async (state) => {
-  const res = await llm.invoke(state.messages);
+  const recentMessages = state.messages.slice(-2);
+  console.log("TOTAL MESSAGES:", state.messages.length);
+
+
+  const res = await llm.invoke(recentMessages);
   return {
     messages: [res],
   };
